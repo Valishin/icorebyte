@@ -48,6 +48,15 @@ import imageMhdProject from '@assets/images/mhdProject.png'
 import validevProject from '@assets/images/validevProject.png'
 import vdBeauty from '@assets/images/vd-beauty.png'
 
+// ── TPV Hostelería ───────────────────────────────────────────
+import tpvHeroBg from '@assets/images/tpv-hosteleria-hero-bg.jpg'
+import tpvMesas from '@assets/images/tpv-hosteleria-mesas.webp'
+import tpvHardware from '@assets/images/tpv-hosteleria-hardware.webp'
+import tpvDomicilio from '@assets/images/tpv-hosteleria-domicilio.webp'
+import tpvCobro from '@assets/images/tpv-hosteleria-cobro.webp'
+import tpvComandas from '@assets/images/tpv-hosteleria-comandas.webp'
+import tpvLogin from '@assets/images/tpv-hosteleria-login.webp'
+
 export const images = {
   // Legacy (mantener compatibilidad)
   imagenDesarrollo,
@@ -98,5 +107,14 @@ export const images = {
   icbsatAnaliticas,
   icbsatUsuarios,
   icbsatSectorIT,
-  icbsatSectorElectricista
+  icbsatSectorElectricista,
+
+  // TPV Hostelería
+  tpvHeroBg,
+  tpvMesas,
+  tpvHardware,
+  tpvDomicilio,
+  tpvCobro,
+  tpvComandas,
+  tpvLogin,
 }

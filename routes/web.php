@@ -5,6 +5,7 @@ use App\Models\ChatConversation;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TpvHosteleriaController;
 use Inertia\Inertia;
 use App\Http\Controllers\ContactController;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,9 +36,11 @@ Route::middleware('auth')->group(function () {
 // Servicios
 Route::get('/servicios',  fn () => Inertia::render('Services'))->name('services');
 Route::get('/productos',  fn () => Inertia::render('Products'))->name('products');
+Route::get('/desarrollo', fn () => Inertia::render('Development'))->name('development');
 
-// Software / SAT
-Route::get('/icb-sat', fn () => Inertia::render('IcbSat'))->name('icb-sat');
+// Software / SAT / TPV
+Route::get('/icb-sat',        fn () => Inertia::render('IcbSat'))->name('icb-sat');
+Route::get('/tpv-hosteleria', [TpvHosteleriaController::class, 'show'])->name('tpv-hosteleria');
 Route::redirect('/sat-it', '/icb-sat'); // compatibilidad URL antigua
 
 // Legal

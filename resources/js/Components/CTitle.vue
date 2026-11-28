@@ -18,13 +18,13 @@
   }
 
   const props = defineProps<{
-    overline   ?: string
-    title        : string
-    titleHtml  ?: string  // HTML enriquecido — usar solo con contenido de confianza
+    overline?: string
+    title: string
+    titleHtml?: string // HTML enriquecido — usar solo con contenido de confianza
     description?: string
-    color      ?: 'primary' | 'secondary' | 'gradient'
+    color?: 'primary' | 'secondary' | 'gradient'
     /** Botón CTA opcional bajo la descripción */
-    button     ?: ButtonConfig
+    button?: ButtonConfig
   }>()
 
   const emit = defineEmits<{ 'button-click': [] }>()
@@ -34,7 +34,7 @@
   // Tipo de retorno explícito para que TS no infiera la unión con {}
   // y sepa que `title` siempre está presente en el v-bind.
   const buttonProps = computed((): CButtonBindProps => {
-    if (!props.button) return { title: '' }  // rama muerta: v-if lo bloquea
+    if (!props.button) return { title: '' } // rama muerta: v-if lo bloquea
     const { href: _h, target: _t, ...rest } = props.button
     return rest
   })
@@ -50,9 +50,7 @@
       :class="[props.color ? `color-${props.color}` : '', { 'is-visible': isVisible }]"
     >
       <div class="c-title__wrapper-overline" v-if="props.overline">
-        <p class="c-title__overline o-font-display-section">
-          {{ props.overline }}
-        </p>
+        <p class="c-title__overline o-font-display-section">// {{ props.overline }}</p>
       </div>
       <div class="c-title__wrapper-title">
         <h2
@@ -119,7 +117,7 @@
     &__wrapper-button {
       opacity: 0;
       transition:
-        opacity   0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
         transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 
       @media (prefers-reduced-motion: reduce) {
@@ -129,10 +127,18 @@
       }
     }
 
-    &__wrapper-overline    { transform: translateY(16px); }
-    &__wrapper-title       { transform: translateY(28px) scale(0.97); }
-    &__wrapper-description { transform: translateY(18px); }
-    &__wrapper-button      { transform: translateY(14px); }
+    &__wrapper-overline {
+      transform: translateY(16px);
+    }
+    &__wrapper-title {
+      transform: translateY(28px) scale(0.97);
+    }
+    &__wrapper-description {
+      transform: translateY(18px);
+    }
+    &__wrapper-button {
+      transform: translateY(14px);
+    }
 
     // ── Estado visible: stagger por elemento ──────────────
     .is-visible & {

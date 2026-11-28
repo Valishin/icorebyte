@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import CBannerFix from '@/Components/CBannerFix.vue'
+  import CBannerModal from '@/Components/CBannerModal.vue'
   import CCookieBanner from '@/Components/CCookieBanner.vue'
   import CFooter from '@/Components/CFooter.vue'
   import CHeader from '@/Components/CHeader.vue'
@@ -12,17 +13,29 @@
   const { init } = useTheme()
   onMounted(() => init())
 
-  interface BannerProps {
+  interface BannerFixedProps {
     title      : string
     description?: string
-    image?     : string
     cta_label? : string
     cta_link?  : string
     date_start?: string
     date_end?  : string
   }
 
-  const banner = computed(() => (usePage().props.banner as BannerProps | null) ?? null)
+  interface BannerModalProps {
+    id             : number
+    title?         : string
+    description?   : string
+    image?         : string
+    cta_label?     : string
+    cta_link?      : string
+    delay_seconds? : number
+    show_frequency?: 'once' | 'session' | 'always'
+    show_pages?    : 'all' | 'home'
+  }
+
+  const bannerFixed = computed(() => (usePage().props.banner_fixed as BannerFixedProps | null) ?? null)
+  const bannerModal = computed(() => (usePage().props.banner_modal as BannerModalProps | null) ?? null)
 </script>
 
 <template>
@@ -30,14 +43,26 @@
     <CPageLoader />
 
     <CBannerFix
-      v-if="banner"
-      :title="banner.title"
-      :description="banner.description"
-      :image="banner.image"
-      :cta-label="banner.cta_label"
-      :cta-link="banner.cta_link"
-      :date-start="banner.date_start"
-      :date-end="banner.date_end"
+      v-if="bannerFixed"
+      :title="bannerFixed.title"
+      :description="bannerFixed.description"
+      :cta-label="bannerFixed.cta_label"
+      :cta-link="bannerFixed.cta_link"
+      :date-start="bannerFixed.date_start"
+      :date-end="bannerFixed.date_end"
+    />
+
+    <CBannerModal
+      v-if="bannerModal"
+      :id="bannerModal.id"
+      :title="bannerModal.title"
+      :description="bannerModal.description"
+      :image="bannerModal.image"
+      :cta-label="bannerModal.cta_label"
+      :cta-link="bannerModal.cta_link"
+      :delay-seconds="bannerModal.delay_seconds"
+      :show-frequency="bannerModal.show_frequency"
+      :show-pages="bannerModal.show_pages"
     />
 
     <CHeader />

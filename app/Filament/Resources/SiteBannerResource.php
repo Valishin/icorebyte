@@ -6,9 +6,15 @@ use App\Filament\Resources\SiteBannerResource\Pages;
 use App\Models\SiteBanner;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Actions\BulkActionGroup;
@@ -37,6 +43,17 @@ class SiteBannerResource extends Resource
     {
         return $schema->schema([
 
+            Radio::make('type')
+                ->label('Tipo de banner')
+                ->options([
+                    'fixed' => 'Banner fijo (barra superior)',
+                    'modal' => 'Banner modal (ventana emergente)',
+                ])
+                ->default('fixed')
+                ->required()
+                ->live()
+                ->columnSpanFull(),
+
             Toggle::make('is_enabled')
                 ->label('Activo')
                 ->helperText('Desactívalo para ocultar el banner sin borrarlo.')
@@ -45,23 +62,43 @@ class SiteBannerResource extends Resource
 
             TextInput::make('title')
                 ->label('Título')
-                ->required()
+                ->required(fn (Get $get) => $get('type') === 'fixed')
                 ->maxLength(150)
                 ->placeholder('Ej: 20% dto. en cambio de pantalla para iPhone'),
 
             TextInput::make('description')
-                ->label('Subtexto')
-                ->maxLength(200)
+                ->label('Texto / Subtexto')
+                ->maxLength(500)
                 ->placeholder('Ej: iPhone 11, 12, 13, 14, 15 · Solo este mes')
-                ->helperText('Se oculta en pantallas pequeñas.'),
+                ->helperText(fn (Get $get) => $get('type') === 'fixed'
+                    ? 'Se oculta en pantallas pequeñas.'
+                    : 'Texto que aparece bajo el título en el modal.'),
+
+            Placeholder::make('image_current')
+                ->label('Imagen actual')
+                ->content(fn (?SiteBanner $record): HtmlString => $record?->image
+                    ? new HtmlString('<img src="' . Storage::disk('public')->url($record->image) . '" style="max-height:200px;border-radius:8px;display:block;">')
+                    : new HtmlString('<span style="color:#9ca3af;font-size:.875rem">Sin imagen</span>')
+                )
+                ->columnSpanFull()
+                ->visible(fn (Get $get) => $get('type') === 'modal'),
+
+            Toggle::make('_delete_image')
+                ->label('Eliminar imagen actual')
+                ->live()
+                ->dehydrated(false)
+                ->visible(fn (Get $get, ?SiteBanner $record) => $get('type') === 'modal' && filled($record?->image)),
 
             FileUpload::make('image')
-                ->label('Imagen (opcional)')
+                ->label(fn (?SiteBanner $record) => $record?->image ? 'Subir nueva imagen (reemplaza la actual)' : 'Imagen del modal')
                 ->image()
                 ->disk('public')
                 ->directory('banners')
-                ->nullable()
-                ->columnSpanFull(),
+                ->required(fn (Get $get, ?SiteBanner $record) => $get('type') === 'modal' && empty($record?->image))
+                ->afterStateHydrated(fn (FileUpload $component) => $component->state(null))
+                ->dehydrated(fn ($state): bool => filled($state))
+                ->columnSpanFull()
+                ->visible(fn (Get $get, ?SiteBanner $record) => $get('type') === 'modal' && (!$record?->image || true)),
 
             TextInput::make('cta_label')
                 ->label('Texto del botón')
@@ -71,7 +108,6 @@ class SiteBannerResource extends Resource
             TextInput::make('cta_link')
                 ->label('Enlace del botón')
                 ->maxLength(500)
-                ->url()
                 ->placeholder('Ej: /reparaciones  o  https://…')
                 ->helperText('URL completa o ancla (#contacto). Deja vacío para no mostrar botón.'),
 
@@ -84,6 +120,38 @@ class SiteBannerResource extends Resource
                 ->label('Mostrar hasta')
                 ->nullable()
                 ->helperText('Deja vacío para que no expire nunca.'),
+
+            TextInput::make('delay_seconds')
+                ->label('Retraso de aparición (segundos)')
+                ->numeric()
+                ->default(3)
+                ->minValue(0)
+                ->maxValue(30)
+                ->suffix('seg')
+                ->helperText('Tiempo que espera tras cargar la página antes de mostrarse.')
+                ->visible(fn (Get $get) => $get('type') === 'modal'),
+
+            Select::make('show_frequency')
+                ->label('¿Con qué frecuencia se muestra?')
+                ->options([
+                    'once'    => 'Una vez (no vuelve a aparecer aunque recargues)',
+                    'session' => 'Una vez por sesión (vuelve al abrir nueva pestaña)',
+                    'always'  => 'Siempre (cada vez que se carga la página)',
+                ])
+                ->default('once')
+                ->required()
+                ->helperText('Controla cuándo se vuelve a mostrar el modal.')
+                ->visible(fn (Get $get) => $get('type') === 'modal'),
+
+            Select::make('show_pages')
+                ->label('¿En qué páginas aparece?')
+                ->options([
+                    'all'  => 'En todas las páginas',
+                    'home' => 'Solo en la página de inicio',
+                ])
+                ->default('all')
+                ->required()
+                ->visible(fn (Get $get) => $get('type') === 'modal'),
 
         ]);
     }
@@ -98,6 +166,20 @@ class SiteBannerResource extends Resource
                     ->width(48)
                     ->height(32)
                     ->defaultImageUrl(null),
+
+                TextColumn::make('type')
+                    ->label('Tipo')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'fixed' => 'Fijo',
+                        'modal' => 'Modal',
+                        default => $state,
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        'fixed' => 'info',
+                        'modal' => 'warning',
+                        default => 'gray',
+                    }),
 
                 TextColumn::make('title')
                     ->label('Título')

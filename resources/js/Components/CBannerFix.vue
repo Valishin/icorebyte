@@ -286,9 +286,20 @@
         background 0.2s,
         border-color 0.2s;
 
+      // En móvil: CTA principal se hace compacto (solo texto corto)
       @media (max-width: 600px) {
         &:not(.c-banner-fix__cta--whatsapp) {
-          display: none;
+          font-size: 0.6875rem;
+          padding: 5px 10px;
+        }
+      }
+
+      // En pantallas muy pequeñas: CTA principal solo muestra primeras 2 palabras
+      @media (max-width: 400px) {
+        &:not(.c-banner-fix__cta--whatsapp) {
+          max-width: 72px;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
       }
 

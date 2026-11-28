@@ -21,9 +21,9 @@ use Illuminate\Support\Facades\Storage;
 class PurgeOldConversations extends Command
 {
     protected $signature   = 'chat:purge {--dry-run : Print what would be deleted without deleting}';
-    protected $description = 'Delete chat conversations with no activity in 90 days (RGPD/GDPR)';
+    protected $description = 'Delete chat conversations with no activity in 7 days (RGPD/GDPR)';
 
-    private const RETENTION_DAYS = 90;
+    private const RETENTION_DAYS = 7;
 
     public function handle(): int
     {

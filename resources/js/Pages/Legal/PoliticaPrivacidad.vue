@@ -103,7 +103,7 @@
         <p>El tratamiento se basa en tu <strong>consentimiento</strong> (art. 6.1.a del RGPD), que otorgas marcando la casilla de aceptación antes de iniciar el chat. Puedes retirar ese consentimiento en cualquier momento solicitando la eliminación de tu conversación (ver más abajo).</p>
 
         <h3 class="p-legal__subsection-title">¿Cuánto tiempo conservamos los datos?</h3>
-        <p>Todos los datos del chat —mensajes, imágenes y demás información asociada— se eliminan automáticamente cuando han transcurrido <strong>90 días desde el último mensaje</strong>. Si la conversación no llega a tener actividad, el plazo se cuenta desde que se inició.</p>
+        <p>Todos los datos del chat —mensajes, imágenes y demás información asociada— se eliminan automáticamente cuando han transcurrido <strong>7 días desde el último mensaje</strong>. Si la conversación no llega a tener actividad, el plazo se cuenta desde que se inició.</p>
         <p>Puedes solicitar la eliminación antes de ese plazo escribiéndonos a <a href="mailto:info@icorebyte.com" class="p-legal__inline-link">info@icorebyte.com</a>.</p>
 
         <h3 class="p-legal__subsection-title">¿Quién tiene acceso a los datos?</h3>

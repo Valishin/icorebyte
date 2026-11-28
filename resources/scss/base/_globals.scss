@@ -11,6 +11,10 @@ textarea {
   margin-top: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--color-background);
   margin: 0px;

@@ -3,6 +3,8 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\ChatInbox;
+use App\Filament\Resources\ProductExtraResource;
+use App\Filament\Resources\ProductPlanResource;
 use App\Filament\Resources\QuickReplyResource;
 use App\Filament\Resources\SiteBannerResource;
 use Filament\View\PanelsRenderHook;
@@ -39,6 +41,8 @@ class AdminPanelProvider extends PanelProvider
             ->resources([
                 QuickReplyResource::class,
                 SiteBannerResource::class,
+                ProductPlanResource::class,
+                ProductExtraResource::class,
             ])
             ->renderHook(
                 PanelsRenderHook::STYLES_BEFORE,

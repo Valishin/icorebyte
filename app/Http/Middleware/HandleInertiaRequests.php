@@ -36,7 +36,8 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
             'chat_enabled' => (bool) config('chat.enabled', true),
-            'banner'       => fn () => SiteBanner::getActive(),
+            'banner_fixed' => fn () => SiteBanner::getActiveFixed(),
+            'banner_modal' => fn () => SiteBanner::getActiveModal(),
         ]);
     }
 }

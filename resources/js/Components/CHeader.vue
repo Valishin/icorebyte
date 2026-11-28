@@ -48,7 +48,7 @@
     { label: 'Inicio',    anchor: '#inicio' },
     { label: 'Servicios', href: '/servicios' },
     { label: 'Productos', href: '/productos' },
-    { label: 'Desarrollo', anchor: '#desarrollo' },
+    { label: 'Desarrollo', href: '/desarrollo' },
     { label: 'Contacto',  anchor: '#contacto' }
   ]
 
@@ -154,6 +154,12 @@
                   <span class="c-header__dropdown-item-desc">Gestión de servicios técnicos</span>
                 </span>
               </a>
+              <a href="/tpv-hosteleria" class="c-header__dropdown-item" @click.prevent="router.visit('/tpv-hosteleria'); softwareOpen = false">
+                <span>
+                  <strong>TPV Hostelería</strong>
+                  <span class="c-header__dropdown-item-desc">TPV para bares y restaurantes</span>
+                </span>
+              </a>
             </div>
           </Transition>
         </div>
@@ -241,6 +247,13 @@
                   @click.prevent="router.visit('/icb-sat'); menuOpen = false; softwareMobileOpen = false"
                 >
                   iCB SAT
+                </a>
+                <a
+                  href="/tpv-hosteleria"
+                  class="c-header__mobile-sub-link"
+                  @click.prevent="router.visit('/tpv-hosteleria'); menuOpen = false; softwareMobileOpen = false"
+                >
+                  TPV Hostelería
                 </a>
               </div>
             </Transition>

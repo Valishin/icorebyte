@@ -186,6 +186,21 @@
     }
   }
 
+  &__wa-btn {
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 6px;
+    color: inherit;
+
+    svg { width: 20px; height: 20px; fill: #25d366; }
+
+    &:hover, &:focus-visible {
+      background: rgba(255,255,255,0.15);
+      outline: 2px solid rgba(255,255,255,0.5);
+    }
+  }
+
   // ── Form ──────────────────────────────────────────────────────────────────
   &__form-wrap {
     padding: 16px var(--space-md);

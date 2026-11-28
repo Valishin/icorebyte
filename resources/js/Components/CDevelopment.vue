@@ -14,10 +14,11 @@
         class="c-development__col o-col-6@md o-col-push-3@md o-col-6@sm o-col-push-1@sm o-col-4@xs"
       >
         <CTitle
-          :overline="'Desarrollo webs & apps'"
-          :title="'Estudio de Desarrollo'"
-          :description="'En iCorebyte, ofrecemos servicios de desarrollo de software a medida para satisfacer las necesidades específicas de tu negocio. Nuestro equipo de expertos en desarrollo trabaja estrechamente contigo para crear soluciones personalizadas que impulsen tu éxito.'"
+          :overline="'Desarrollo web & software'"
+          :title="'Soluciones digitales a medida'"
+          :description="'Creamos webs, tiendas online, paneles de gestión y software propio para empresas y autónomos de la Costa Brava. Código hecho a medida, sin plantillas.'"
           :color="'primary'"
+          :button="{ title: 'Ver todos los servicios →', href: '/desarrollo', type: 'ghost' }"
         />
       </div>
       <div class="c-development__col o-col-12@md o-col-6@sm o-col-push-1@sm o-col-4@xs">
@@ -27,22 +28,25 @@
           :class="{ 'is-visible': cardsVisible }"
         >
           <CServiceCard
-            :title="'Plataforma E-Commerce'"
-            :description="'Nuestra plataforma de e-commerce te permite vender tus productos online de forma sencilla y eficiente.'"
-            :items="['Bagisto', 'Vue.js', 'Laravel', 'php', 'Woocommerce']"
+            :title="'Tiendas online'"
+            :description="'E-commerce con WooCommerce o Bagisto, pasarelas de pago y gestión de catálogo integrada.'"
+            :items="['Bagisto', 'Vue.js', 'Laravel', 'WooCommerce']"
             :image="images.imageEcommerce"
+            link="/desarrollo#tiendas-online"
           />
           <CServiceCard
-            :title="'Dashboard empresarial'"
-            :description="'Nuestro dashboard empresarial te proporciona una visión completa de tus operaciones, permitiéndote tomar decisiones informadas y optimizar tu negocio.'"
-            :items="['MySQL', 'Vue.js', 'Laravel', 'php', 'Node.js']"
+            :title="'CRM y paneles de gestión'"
+            :description="'Dashboards empresariales a medida: clientes, informes y automatización de procesos.'"
+            :items="['MySQL', 'Vue.js', 'Laravel', 'Filament']"
             :image="images.imageDevelopment"
+            link="/desarrollo#crm-dashboards"
           />
           <CServiceCard
-            :title="'Páginas web'"
-            :description="'Ofrecemos servicios de creación de páginas web personalizadas para ayudarte a establecer una presencia online sólida y atractiva.'"
-            :items="['Wordpress', 'Vue.js', 'Laravel', 'php', 'Rest API']"
+            :title="'Páginas web a medida'"
+            :description="'Webs corporativas y landing pages con diseño propio, multidioma y panel para autogestionarse.'"
+            :items="['WordPress', 'Vue.js', 'Laravel', 'PHP']"
             :image="images.imageAppMobile"
+            link="/desarrollo#paginas-web"
           />
         </div>
       </div>
