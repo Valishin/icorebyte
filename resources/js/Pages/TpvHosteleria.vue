@@ -186,7 +186,7 @@
     },
     {
       q: '¿Puedo pagar anualmente?',
-      a: 'Sí. En los planes Solo software y Pack en propiedad, pagas 10 meses y tienes 12 (2 meses gratis). El Pack en alquiler incluye 1 mes gratis cada año, con una permanencia de 24 meses (2 pagos anuales).',
+      a: 'Sí. En los planes Solo software y Pack en propiedad, pagas 10 meses y tienes 12 (2 meses gratis). El Pack en alquiler incluye 1 mes gratis cada año, con una permanencia de 12 meses.',
     },
     {
       q: '¿Puedo emitir facturas con datos fiscales?',
@@ -730,7 +730,7 @@
 
           <p class="tpv-plans__support">La cuota mensual incluye actualizaciones, copias de seguridad automáticas y soporte.</p>
           <p v-show="billingPeriod === 'annual'" class="tpv-plans__annual-note">
-            Pago anual: sin intereses, sin comisiones. Para los planes Solo software y Pack en propiedad, pagas 10 meses y tienes 12 (2&nbsp;meses gratis). Para el Pack en alquiler, 1&nbsp;mes gratis cada año, con permanencia de 24&nbsp;meses.
+            Pago anual: sin intereses, sin comisiones. Para los planes Solo software y Pack en propiedad, pagas 10 meses y tienes 12 (2&nbsp;meses gratis). Para el Pack en alquiler, 1&nbsp;mes gratis cada año, con permanencia de 12&nbsp;meses.
           </p>
           <p class="tpv-plans__note">Precios sin IVA (21&nbsp;% no incluido). ¿Tienes un local con necesidades especiales? <a :href="heroWaUrl" target="_blank" rel="noopener noreferrer">Hablamos.</a></p>
         </template>
@@ -1221,9 +1221,14 @@
       gap: 3rem;
       align-items: center;
 
+      // Mobile: text always first, image below
+      > .tpv-spotlight__content { order: -1; }
+
       @include from-md {
         grid-template-columns: 1fr 1fr;
         gap: 4rem;
+        // Restore HTML order on desktop
+        > .tpv-spotlight__content { order: 0; }
       }
     }
 
@@ -1438,18 +1443,24 @@
   // PLANS
   // ═══════════════════════════════════════════════
   .tpv-plans {
-    padding: 5rem 0;
+    padding: 3rem 0;
     background: var(--color-black);
     border-top: 1px solid var(--color-primary-dark);
+
+    @include from-sm {
+      padding: 5rem 0;
+    }
 
     &__grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 1.5rem;
-      margin-top: 3rem;
+      gap: 1.25rem;
+      margin-top: 1.5rem;
 
       @include from-sm {
         grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin-top: 3rem;
       }
 
       @include from-md {
@@ -1544,12 +1555,17 @@
       display: flex;
       justify-content: center;
       gap: 0;
-      margin: 0 auto 2.5rem;
+      margin: 0 auto 2rem;
       background: var(--color-bg);
       border: 1px solid var(--color-primary-dark);
       border-radius: 999px;
       padding: 0.25rem;
       width: fit-content;
+      max-width: calc(100% - 2rem);
+
+      @include from-sm {
+        margin-bottom: 2.5rem;
+      }
     }
 
     &__billing-btn {

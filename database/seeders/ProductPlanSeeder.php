@@ -56,7 +56,7 @@ class ProductPlanSeeder extends Seeder
                 'setup_description'    => 'Equipo, instalación, carga de carta y formación incluidos en la cuota.',
                 'annual_price'         => 825,
                 'annual_note'          => '1 mes gratis',
-                'annual_commitment_note' => 'Permanencia 24 meses (2 pagos anuales)',
+                'annual_commitment_note' => 'Permanencia 12 meses',
                 'contract_months'      => 12,
                 'cta_label'            => 'Me interesa',
                 'contact_message'      => 'Hola, me interesa el TPV Hostelería – Pack en alquiler (74,99 €/mes + IVA, sin pago inicial, permanencia 12 meses, 2 impresoras incluidas). ¿Me podéis dar más información?',

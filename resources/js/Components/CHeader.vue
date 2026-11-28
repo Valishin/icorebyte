@@ -15,6 +15,10 @@
   const softwareOpen = ref(false)   // dropdown desktop
   const softwareMobileOpen = ref(false) // desplegable móvil
 
+  watch(menuOpen, (open) => {
+    document.body.style.overflow = open ? 'hidden' : ''
+  })
+
   // Cerrar dropdown al hacer click fuera
   const onClickOutside = (e: MouseEvent) => {
     const el = document.querySelector('.c-header__dropdown')
@@ -344,6 +348,11 @@
 
       .is-open & { transform: rotate(180deg); }
       &.is-open  { transform: rotate(180deg); }
+
+      .c-header__mobile-link--section & {
+        width: 22px;
+        height: 22px;
+      }
     }
 
     &__dropdown {
@@ -420,7 +429,7 @@
     &__mobile-section {
       display: flex;
       flex-direction: column;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
 
     &__mobile-link--section {
@@ -429,10 +438,11 @@
       justify-content: space-between;
       background: none;
       border: none;
-      padding: 0.875rem 0;
+      padding: 1rem 0;
       font-family: inherit;
-      font-size: 1.125rem;
-      font-weight: 500;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--color-text-muted);
       cursor: pointer;
       width: 100%;
@@ -442,19 +452,21 @@
     }
 
     &__mobile-sub {
-      padding-left: 16px;
-      padding-bottom: 12px;
+      padding-left: 1.25rem;
+      padding-bottom: 0.75rem;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 0.5rem;
       border-left: 2px solid var(--color-primary);
     }
 
     &__mobile-sub-link {
-      font-size: 0.9375rem;
+      font-size: 1.125rem;
+      font-weight: 500;
       color: var(--color-gray-dark);
       text-decoration: none;
       transition: color 0.2s;
+      padding: 0.375rem 0;
 
       &:hover { color: var(--color-white); }
     }
@@ -470,6 +482,8 @@
       padding: 4px;
       width: 32px;
       height: 32px;
+      position: relative;
+      z-index: 110;
 
       span {
         display: block;
@@ -500,18 +514,14 @@
 
     &__mobile-menu {
       display: flex;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      width: 100%;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
       flex-direction: column;
-      padding: 1.25rem 1.5rem 2rem;
+      padding: 80px 2rem 2.5rem;
       background: var(--color-black);
-      border-top: 1px solid var(--color-border-subtle);
+      overflow-y: auto;
       gap: 0;
-      transform-origin: top;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
     }
   }
 
@@ -523,6 +533,8 @@
     padding: 2px;
     flex-shrink: 0;
     outline: none;
+    position: relative;
+    z-index: 110;
 
     &:focus-visible .c-theme-toggle__track {
       outline: 2px solid var(--color-secondary);
@@ -621,33 +633,30 @@
 
   .menu-slide-enter-active,
   .menu-slide-leave-active {
-    transition:
-      transform 0.28s ease,
-      opacity 0.28s ease;
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .menu-slide-enter-from,
   .menu-slide-leave-to {
-    transform: scaleY(0);
-    opacity: 0;
+    transform: translateX(-100%);
   }
 
   .menu-slide-enter-to,
   .menu-slide-leave-from {
-    transform: scaleY(1);
-    opacity: 1;
+    transform: translateX(0);
   }
 
   .c-header {
     &__mobile-link {
-      font-size: 1.125rem;
-      font-weight: 500;
+      font-size: 1.75rem;
+      font-weight: 700;
       color: var(--color-text-muted);
       text-decoration: none;
       transition: color 0.2s;
-      padding: 0.875rem 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       display: block;
+      letter-spacing: -0.01em;
 
       &:last-child {
         border-bottom: none;
@@ -655,6 +664,10 @@
 
       &:hover {
         color: var(--color-white);
+      }
+
+      &--section {
+        display: flex;
       }
     }
 
@@ -672,6 +685,7 @@
         transform: translateX(-50%);
         width: 120px;
         pointer-events: auto;
+        z-index: 110;
       }
 
       // Hidden while the hero's fixed logo manages this slot.
