@@ -2,7 +2,7 @@
   import { useDevice } from '@/composables/useDevice'
   import { useHeroLogoState } from '@/composables/useHeroLogoState'
   import { useTheme } from '@/composables/useTheme'
-  import Logo from '@assets/logos/logo.svg'
+  import LogoUrl from '@assets/logos/logo.svg?url'
   import { router } from '@inertiajs/vue3'
   import { onMounted, onUnmounted, ref, watch } from 'vue'
 
@@ -109,7 +109,7 @@
         @click.prevent="handleNav('#inicio')"
         href="#inicio"
       >
-        <component class="c-header__svg" :is="Logo" />
+        <img class="c-header__svg" :src="LogoUrl" alt="iCoreByte" />
       </a>
 
       <!-- Logo mobile (centrado absoluto) -->
@@ -120,7 +120,7 @@
         @click.prevent="handleNav('#inicio')"
         href="#inicio"
       >
-        <component class="c-header__svg" :is="Logo" />
+        <img class="c-header__svg" :src="LogoUrl" alt="iCoreByte" />
       </a>
 
       <!-- Nav desktop -->
@@ -298,6 +298,12 @@
       gap: 0.625rem;
       text-decoration: none;
       cursor: pointer;
+    }
+
+    &__svg {
+      width: 100%;
+      height: auto;
+      display: block;
     }
 
     &__logo-text {
