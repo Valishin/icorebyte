@@ -48,6 +48,13 @@ import imageMhdProject from '@assets/images/mhdProject.png'
 import validevProject from '@assets/images/validevProject.png'
 import vdBeauty from '@assets/images/vd-beauty.png'
 
+// ── Nuevos mockups de productos ──────────────────────────────
+import icbSatMockup from '@assets/images/icb-sat-mockup.png'
+import icoregestMockup from '@assets/images/icoregest-mockup.png'
+import tpvMockup from '@assets/images/tpv-mockup.png'
+import woogestMockup from '@assets/images/woogest-mockup.png'
+import seoMockup from '@assets/images/seo-mockup.png'
+
 // ── TPV Hostelería ───────────────────────────────────────────
 import tpvHeroBg from '@assets/images/tpv-hosteleria-hero-bg.jpg'
 import tpvMesas from '@assets/images/tpv-hosteleria-mesas.webp'
@@ -117,4 +124,11 @@ export const images = {
   tpvCobro,
   tpvComandas,
   tpvLogin,
+
+  // Mockups de productos
+  icbSatMockup,
+  icoregestMockup,
+  tpvMockup,
+  woogestMockup,
+  seoMockup,
 }

@@ -62,7 +62,7 @@ class ProductPlanSeeder extends Seeder
                 'contact_message'      => 'Hola, me interesa el TPV Hostelería – Pack en alquiler (74,99 €/mes + IVA, sin pago inicial, permanencia 12 meses, 2 impresoras incluidas). ¿Me podéis dar más información?',
                 'is_featured'          => true,
                 'sort_order'           => 3,
-                'is_active'            => true,
+                'is_active'            => false,
             ],
         ];
 

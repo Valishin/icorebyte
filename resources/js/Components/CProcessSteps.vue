@@ -7,7 +7,7 @@
     description: string
   }
 
-  withDefaults(defineProps<{ steps?: Step[] }>(), {
+  withDefaults(defineProps<{ steps?: Step[]; columns?: number }>(), {
     steps: () => [
       {
         number: '01',
@@ -30,6 +30,7 @@
         description: 'Recibes tu dispositivo listo para usar, con garantía incluida.',
       },
     ],
+    columns: 4,
   })
 
   const { el, isVisible } = useInView(0.1)
@@ -38,7 +39,7 @@
 <template>
   <div class="c-process-steps">
     <div class="c-process-steps__inner o-container">
-      <ol ref="el" class="c-process-steps__list" :class="{ 'is-visible': isVisible }">
+      <ol ref="el" class="c-process-steps__list" :class="[{ 'is-visible': isVisible }, `c-process-steps__list--cols-${columns}`]">
         <li
           v-for="(step, i) in steps"
           :key="step.number"
@@ -70,20 +71,24 @@
 
       @include from-sm {
         grid-template-columns: repeat(2, 1fr);
+        gap: 32px 24px;
       }
 
       @include from-md {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 0;
+        gap: 48px 0;
       }
+
+      &--cols-3 { @include from-md { grid-template-columns: repeat(3, 1fr); } }
+      &--cols-4 { @include from-md { grid-template-columns: repeat(4, 1fr); } }
     }
 
     &__item {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 16px;
+      gap: 12px;
       position: relative;
+      padding: 0 24px;
       opacity: 0;
       transform: translateY(24px);
       transition: opacity 0.5s ease, transform 0.5s ease;
@@ -95,38 +100,38 @@
         transition: none;
       }
 
-      // Línea conectora entre pasos en desktop
-      @include from-md {
-        padding-right: 32px;
-
-        &:not(:last-child)::after {
-          content: '';
-          position: absolute;
-          top: 22px;
-          right: 0;
-          width: 32px;
-          height: 2px;
-          background: linear-gradient(90deg, var(--color-primary), transparent);
-        }
-
-        &:first-child {
-          padding-left: 32px;
-
-          &::before {
-            content: '';
-            position: absolute;
-            top: 22px;
-            left: 0;
-            width: 32px;
-            height: 2px;
-            background: linear-gradient(270deg, var(--color-primary), transparent);
-          }
-        }
-      }
-
       .is-visible & {
         opacity: 1;
         transform: none;
+      }
+    }
+
+    // Líneas conectoras: solo entre ítems de la misma fila
+    &__list--cols-3 &__item {
+      @include from-md {
+        &:not(:nth-child(3n))::after {
+          content: '';
+          position: absolute;
+          top: 20px;
+          right: -1px;
+          width: 24px;
+          height: 2px;
+          background: linear-gradient(90deg, var(--color-primary), transparent);
+        }
+      }
+    }
+
+    &__list--cols-4 &__item {
+      @include from-md {
+        &:not(:nth-child(4n))::after {
+          content: '';
+          position: absolute;
+          top: 20px;
+          right: -1px;
+          width: 24px;
+          height: 2px;
+          background: linear-gradient(90deg, var(--color-primary), transparent);
+        }
       }
     }
 

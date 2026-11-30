@@ -1,8 +1,6 @@
 <script setup lang="ts">
-  import { Head } from '@inertiajs/vue3'
-  import CCtaBanner from '@/Components/CCtaBanner.vue'
-  import CFaqAccordion from '@/Components/CFaqAccordion.vue'
-  import CPricing from '@/Components/CPricing.vue'
+  import { ref, onMounted, onBeforeUnmount } from 'vue'
+  import { Head, useForm } from '@inertiajs/vue3'
   import CProcessSteps from '@/Components/CProcessSteps.vue'
   import CProjects from '@/Components/CProjects.vue'
   import CServiceCard from '@/Components/CServiceCard.vue'
@@ -10,10 +8,82 @@
   import CTrustBar from '@/Components/CTrustBar.vue'
   import PublicLayout from '@/Layouts/PublicLayout.vue'
   import { developmentServices, ownProducts as ownProductSlugs } from '@/data/development'
-  import type { PricingPlan } from '@/Components/CPricing.vue'
+  import { registerParallax, type ParallaxEntry } from '@/composables/useParallaxLoop'
+  import devHeroImg from '@assets/images/dev-hero-laptop2.jpg'
+
+  // ── Parallax hero ─────────────────────────────────────────
+  const heroBgInnerEl = ref<HTMLElement | null>(null)
+  const heroSectionEl = ref<HTMLElement | null>(null)
+  const PARALLAX_SPEED = 0.22
+  let targetParallax  = 0
+  let currentParallax = 0
+
+  const devParallaxEntry: ParallaxEntry = {
+    updateTarget() { targetParallax = window.scrollY * PARALLAX_SPEED },
+    lerp() {
+      currentParallax += (targetParallax - currentParallax) * 0.12
+      const y = currentParallax | 0
+      if (heroBgInnerEl.value) heroBgInnerEl.value.style.transform = `translate3d(0,${y}px,0)`
+      if (Math.abs(currentParallax - targetParallax) > 0.1) return true
+      currentParallax = targetParallax
+      return false
+    },
+  }
+
+  let unregisterParallax: (() => void) | null = null
+  let heroObserver: IntersectionObserver | null = null
+
+  onMounted(() => {
+    heroObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          if (!unregisterParallax) unregisterParallax = registerParallax(devParallaxEntry)
+        } else {
+          unregisterParallax?.()
+          unregisterParallax = null
+        }
+      })
+    }, { threshold: 0 })
+    if (heroSectionEl.value) heroObserver.observe(heroSectionEl.value)
+  })
+
+  onBeforeUnmount(() => {
+    heroObserver?.disconnect()
+    unregisterParallax?.()
+    unregisterParallax = null
+  })
 
   const ownProductsList = developmentServices.filter(s => ownProductSlugs.includes(s.slug))
 
+  // ── Modal de presupuesto ──────────────────────────────────
+  const contactOpen = ref(false)
+  const contactSent = ref(false)
+  const contactForm = useForm({ name: '', email: '', phone: '', service: 'Páginas web a medida', message: '' })
+  const devServices = [
+    'Páginas web a medida',
+    'Tiendas online',
+    'CRM y dashboards empresariales',
+    'TPV para hostelería',
+    'iCoreGest (gestión talleres / autónomos)',
+    'WooGest (gestión WooCommerce)',
+    'SEO y posicionamiento local',
+    'Mantenimiento web',
+    'Otro',
+  ]
+  const sendContact = () => {
+    contactForm.post(route('contact.send'), {
+      preserveScroll: true,
+      onSuccess: () => { contactSent.value = true; contactForm.reset() },
+    })
+  }
+  const openModal  = () => { contactOpen.value = true;  document.body.style.overflow = 'hidden' }
+  const closeModal = () => { contactOpen.value = false; document.body.style.overflow = ''; contactSent.value = false }
+
+  const servicesGrid = developmentServices.filter(
+    s => !['tpv-hosteleria', 'icb-sat', 'woogest', 'chat-en-vivo'].includes(s.slug)
+  )
+
+  // ─────────────────────────────────────────────────────────
   // ── Trust bar ─────────────────────────────────────────────
   const trustItems = [
     { icon: 'IconSoftware'    as const, label: 'Código propio, sin plantillas' },
@@ -64,97 +134,6 @@
     'WooCommerce', 'WordPress', 'Filament', 'Tailwind CSS',
   ]
 
-  // ── Planes de mantenimiento ──────────────────────────────
-  const maintenancePlans: PricingPlan[] = [
-    {
-      name: 'Básico',
-      description: 'Para webs informativas que necesitan estar al día y seguras.',
-      price: 'TODO',
-      priceSuffix: '/mes',
-      features: [
-        'Actualizaciones de seguridad',
-        'Copia de seguridad mensual',
-        'Monitorización de caídas',
-        'Soporte por email',
-      ],
-      cta: { label: 'Elegir plan', href: '#contacto', variant: 'ghost' },
-    },
-    {
-      name: 'Profesional',
-      description: 'Para tiendas online y webs con contenido que cambia con frecuencia.',
-      price: 'TODO',
-      priceSuffix: '/mes',
-      badge: '⚡ Más popular',
-      highlighted: true,
-      features: [
-        'Todo lo del plan Básico',
-        'Cambios de contenido incluidos',
-        'Copia de seguridad semanal',
-        'Soporte prioritario',
-        'Informe mensual de rendimiento',
-      ],
-      cta: { label: 'Elegir plan', href: '#contacto', variant: 'primary' },
-    },
-    {
-      name: 'Premium',
-      description: 'Para proyectos complejos con necesidades de desarrollo continuo.',
-      price: 'TODO',
-      priceSuffix: '/mes',
-      features: [
-        'Todo lo del plan Profesional',
-        'Horas de desarrollo incluidas',
-        'Revisión SEO trimestral',
-        'Acceso directo al desarrollador',
-        'SLA tiempo de respuesta garantizado',
-      ],
-      cta: { label: 'Contactar', href: '#contacto', variant: 'ghost' },
-    },
-  ]
-
-  // ── FAQ ───────────────────────────────────────────────────
-  const faqItems = [
-    {
-      question: '¿Cuánto cuesta una página web?',
-      answer:
-        'El precio depende del tipo de proyecto y las funcionalidades necesarias. // TODO: añadir rangos orientativos una vez definidos. Te damos presupuesto gratuito y sin compromiso.',
-    },
-    {
-      question: '¿Cuánto tiempo tarda en estar lista mi web?',
-      answer:
-        '// TODO: añadir plazos orientativos según tipo de proyecto. En cualquier caso, te damos una estimación en la propuesta y puedes seguir el progreso durante todo el desarrollo.',
-    },
-    {
-      question: '¿Puedo gestionar los contenidos yo mismo?',
-      answer:
-        'Sí. Según el tipo de proyecto, integramos un panel de administración (CMS) para que puedas actualizar textos, imágenes, productos o entradas de blog sin conocimientos técnicos.',
-    },
-    {
-      question: '¿Incluís el hosting y el dominio?',
-      answer:
-        'Podemos gestionar el dominio y el hosting por ti, o trabajar con tu proveedor actual. En el presupuesto especificamos qué está incluido y qué va aparte.',
-    },
-    {
-      question: '¿Hacéis webs en catalán, castellano e inglés?',
-      answer:
-        'Sí, desarrollamos webs multidioma. Podemos integrar sistemas de traducción automática o gestionar las traducciones manualmente según tus necesidades.',
-    },
-    {
-      question: '¿Qué pasa si necesito cambios después de entregar el proyecto?',
-      answer:
-        'Ofrecemos planes de mantenimiento mensual que incluyen cambios de contenido y mejoras. También puedes contratarnos para cambios puntuales por horas.',
-    },
-    {
-      question: '¿Vuestros proyectos son compatibles con dispositivos móviles?',
-      answer:
-        'Siempre. Todos nuestros proyectos se diseñan con enfoque mobile-first y se prueban en múltiples dispositivos y navegadores antes de la entrega.',
-    },
-    {
-      question: '¿Estáis en la Costa Brava o trabajáis en remoto?',
-      answer:
-        'Estamos en Sant Feliu de Guíxols (Girona). Trabajamos con clientes de la comarca y también en remoto para proyectos de cualquier parte de España. Para proyectos locales podemos reunirnos en persona.',
-    },
-  ]
-
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -181,14 +160,6 @@
           url: `https://icorebyte.com/desarrollo#${s.slug}`,
         })),
       },
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqItems.map(item => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: { '@type': 'Answer', text: item.answer },
-        })),
-      },
     ],
   }
 </script>
@@ -210,7 +181,11 @@
     </Head>
 
     <!-- ── 1. Hero ─────────────────────────────────────────── -->
-    <section class="dev-hero">
+    <section ref="heroSectionEl" class="dev-hero">
+      <div class="dev-hero__bg-img" aria-hidden="true">
+        <div ref="heroBgInnerEl" class="dev-hero__bg-inner" :style="{ backgroundImage: `url(${devHeroImg})` }"></div>
+      </div>
+      <div class="dev-hero__overlay" aria-hidden="true" />
       <div class="dev-hero__inner o-container">
         <span class="dev-hero__overline o-font-display-section">Desarrollo web &amp; software</span>
         <h1 class="dev-hero__title o-font-display-2">
@@ -222,7 +197,7 @@
           y autónomos. Código propio, diseño único y soporte cercano.
         </p>
         <div class="dev-hero__actions">
-          <a href="#contacto" class="dev-hero__cta dev-hero__cta--primary">Pedir presupuesto gratis</a>
+          <button class="dev-hero__cta dev-hero__cta--primary" @click="openModal">Pedir presupuesto gratis</button>
           <a href="#servicios" class="dev-hero__cta dev-hero__cta--ghost">Ver servicios</a>
         </div>
       </div>
@@ -241,7 +216,7 @@
       />
       <div class="dev-services__grid o-container">
         <CServiceCard
-          v-for="service in developmentServices"
+          v-for="service in servicesGrid"
           :key="service.slug"
           :title="service.title"
           :description="service.shortDesc"
@@ -268,7 +243,6 @@
           class="dev-products__card"
           style="scroll-margin-top: 100px"
         >
-          <!-- TODO: reemplazar por captura con datos de demo cuando esté disponible -->
           <div class="dev-products__card-image">
             <img :src="product.image" :alt="product.title" />
           </div>
@@ -293,13 +267,13 @@
             >
               {{ product.cta }}
             </a>
-            <a
+            <button
               v-else
-              href="#contacto"
               class="dev-products__card-cta dev-products__card-cta--ghost"
+              @click="openModal"
             >
               {{ product.cta }}
-            </a>
+            </button>
           </div>
         </article>
       </div>
@@ -313,7 +287,7 @@
         description="Un proceso claro y transparente para que siempre sepas en qué fase estamos."
         color="primary"
       />
-      <CProcessSteps :steps="devSteps" />
+      <CProcessSteps :steps="devSteps" :columns="3" />
     </section>
 
     <!-- ── 5. Stack tecnológico ───────────────────────────────── -->
@@ -338,38 +312,95 @@
     </section>
 
     <!-- ── 6. Portfolio ───────────────────────────────────────── -->
-    <CProjects id="portfolio" />
-
-    <!-- ── 7. Planes de mantenimiento ───────────────────────── -->
-    <section id="mantenimiento" class="dev-pricing">
-      <CPricing
-        overline="Mantenimiento web"
-        title="Planes para mantener tu web al día"
-        description="Actualizaciones, seguridad, copias de seguridad y soporte incluidos."
-        title-color="primary"
-        :plans="maintenancePlans"
-      />
-    </section>
-
-    <!-- ── 8. FAQ ─────────────────────────────────────────────── -->
-    <section id="faq" class="dev-faq">
-      <CTitle
-        overline="Dudas frecuentes"
-        title="Preguntas frecuentes"
-        color="primary"
-      />
-      <CFaqAccordion :items="faqItems" />
-    </section>
+    <CProjects id="portfolio" title="Proyectos web realizados" />
 
     <!-- ── 9. CTA final ───────────────────────────────────────── -->
-    <div id="contacto">
-      <CCtaBanner
-        title="¿Tienes un proyecto en mente?"
-        subtitle="Cuéntanos qué necesitas. Te damos presupuesto gratuito y sin compromiso."
-        cta-label="Solicitar presupuesto gratis"
-        cta-href="mailto:info@icorebyte.com"
-      />
+    <div id="contacto" class="dev-cta-banner">
+      <div class="dev-cta-banner__inner o-container">
+        <h2 class="dev-cta-banner__title">¿Tienes un proyecto en mente?</h2>
+        <p class="dev-cta-banner__subtitle">Cuéntanos qué necesitas. Te damos presupuesto gratuito y sin compromiso.</p>
+        <button class="dev-cta-banner__cta" @click="openModal">Solicitar presupuesto gratis</button>
+      </div>
     </div>
+
+    <!-- ── Modal de presupuesto ───────────────────────────────── -->
+    <Teleport to="body">
+      <Transition name="dev-modal">
+        <div v-if="contactOpen" class="dev-modal-overlay" @click.self="closeModal">
+          <div class="dev-modal" role="dialog" aria-modal="true" aria-label="Formulario de presupuesto">
+
+            <button class="dev-modal__close" @click="closeModal" aria-label="Cerrar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+
+            <div v-if="!contactSent" class="dev-modal__body">
+              <p class="dev-modal__overline">// DESARROLLO WEB</p>
+              <h3 class="dev-modal__title">Pide tu presupuesto</h3>
+              <p class="dev-modal__desc">Cuéntanos qué necesitas y te enviamos un presupuesto sin compromiso en menos de 24 horas.</p>
+
+              <form @submit.prevent="sendContact" novalidate class="dev-modal__form">
+                <div class="dev-modal__row">
+                  <div class="dev-modal__field">
+                    <label class="dev-modal__label">Nombre</label>
+                    <input v-model="contactForm.name" type="text" placeholder="Tu nombre o empresa" class="dev-modal__input" />
+                    <p v-if="contactForm.errors.name" class="dev-modal__error">{{ contactForm.errors.name }}</p>
+                  </div>
+                  <div class="dev-modal__field">
+                    <label class="dev-modal__label">Email</label>
+                    <input v-model="contactForm.email" type="email" placeholder="tu@email.com" class="dev-modal__input" />
+                    <p v-if="contactForm.errors.email" class="dev-modal__error">{{ contactForm.errors.email }}</p>
+                  </div>
+                </div>
+
+                <div class="dev-modal__row">
+                  <div class="dev-modal__field">
+                    <label class="dev-modal__label">Teléfono (opcional)</label>
+                    <input v-model="contactForm.phone" type="tel" placeholder="+34 XXX XXX XXX" class="dev-modal__input" />
+                  </div>
+                  <div class="dev-modal__field">
+                    <label class="dev-modal__label">Servicio</label>
+                    <div class="dev-modal__select-wrapper">
+                      <select v-model="contactForm.service" class="dev-modal__input dev-modal__input--select">
+                        <option v-for="s in devServices" :key="s" :value="s">{{ s }}</option>
+                      </select>
+                      <svg class="dev-modal__select-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="dev-modal__field">
+                  <label class="dev-modal__label">Mensaje</label>
+                  <textarea v-model="contactForm.message" placeholder="Describe tu proyecto o lo que necesitas..." rows="4" class="dev-modal__input dev-modal__input--textarea"></textarea>
+                  <p v-if="contactForm.errors.message" class="dev-modal__error">{{ contactForm.errors.message }}</p>
+                </div>
+
+                <p class="dev-modal__privacy">
+                  Al enviar aceptas el tratamiento de tus datos para gestionar tu consulta.
+                  <a href="/politica-de-privacidad" class="dev-modal__privacy-link" target="_blank">Política de Privacidad</a>.
+                </p>
+
+                <button type="submit" class="dev-modal__submit" :disabled="contactForm.processing">
+                  {{ contactForm.processing ? 'Enviando…' : 'Enviar mensaje' }}
+                </button>
+              </form>
+            </div>
+
+            <div v-else class="dev-modal__success">
+              <svg viewBox="0 0 48 48" fill="none" class="dev-modal__success-icon">
+                <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="2"/>
+                <path d="M14 24l7 7 13-14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h3 class="dev-modal__title">¡Mensaje enviado!</h3>
+              <p class="dev-modal__desc">Te contactamos en menos de 24h. ¡Hasta pronto!</p>
+              <button class="dev-modal__submit" @click="closeModal">Cerrar</button>
+            </div>
+
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
 
   </PublicLayout>
 </template>
@@ -377,14 +408,44 @@
 <style lang="scss" scoped>
   // ── Hero ────────────────────────────────────────────────
   .dev-hero {
-    padding: 100px 0 72px;
+    position: relative;
+    overflow: hidden;
+    padding: 220px 0 160px;
     text-align: center;
 
     @media (max-width: 640px) {
-      padding: 72px 0 48px;
+      padding: 150px 0 100px;
+    }
+
+    &__bg-img {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    &__bg-inner {
+      position: absolute;
+      inset: -10% 0;
+      background-size: cover;
+      background-position: center 30%;
+      background-repeat: no-repeat;
+      will-change: transform;
+    }
+
+    &__overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.60) 0%,
+        rgba(0, 0, 0, 0.72) 60%,
+        rgba(0, 0, 0, 0.82) 100%
+      );
     }
 
     &__inner {
+      position: relative;
+      z-index: 1;
       max-width: 760px;
       margin: 0 auto;
     }
@@ -397,7 +458,7 @@
     }
 
     &__title {
-      color: var(--color-text);
+      color: #fff;
       margin: 0 0 20px;
     }
 
@@ -407,7 +468,7 @@
 
     &__description {
       font-size: 1.125rem;
-      color: var(--color-text-muted);
+      color: rgba(255, 255, 255, 0.82);
       line-height: 1.7;
       margin: 0 auto 36px;
       max-width: 600px;
@@ -450,12 +511,12 @@
 
       &--ghost {
         background: transparent;
-        color: var(--color-primary);
-        border: 1px solid var(--color-primary);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.6);
 
         &:hover {
-          background: var(--color-primary);
-          color: #fff;
+          background: rgba(255, 255, 255, 0.12);
+          border-color: #fff;
           transform: translateY(-1px);
         }
       }
@@ -499,35 +560,46 @@
     }
 
     &__card {
-      background: var(--color-black);
-      border: 1px solid var(--color-border-subtle);
-      border-radius: 16px;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: box-shadow 0.2s, transform 0.2s;
+      transition: transform 0.2s;
 
       &:hover {
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-        transform: translateY(-2px);
+        transform: translateY(-3px);
+
+        .dev-products__card-image img {
+          filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.42));
+        }
       }
     }
 
     &__card-image {
-      aspect-ratio: 16 / 9;
-      overflow: hidden;
-      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      margin-bottom: -32px;
+      padding: 0 24px;
+      height: 260px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
 
       img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
         display: block;
+        filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.30));
+        transition: filter 0.2s;
       }
     }
 
     &__card-body {
-      padding: 1.5rem;
+      position: relative;
+      z-index: 0;
+      background: var(--color-black);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: 16px;
+      padding: 2.5rem 1.5rem 1.5rem;
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -662,5 +734,226 @@
   // ── FAQ ──────────────────────────────────────────────────
   .dev-faq {
     padding: 72px 0;
+  }
+
+  // ── CTA banner ───────────────────────────────────────────
+  .dev-cta-banner {
+    background: linear-gradient(135deg, var(--color-primary) 0%, #0047a8 100%);
+    padding: 72px 0;
+
+    &__inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    &__title {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    &__subtitle {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.82);
+      margin: 0;
+      max-width: 520px;
+      line-height: 1.6;
+    }
+
+    &__cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--color-primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-top: 8px;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      }
+    }
+  }
+
+  // ── Modal ────────────────────────────────────────────────
+  .dev-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .dev-modal {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: var(--color-primary-dark);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: 20px;
+    padding: 40px 36px 36px;
+
+    @media (max-width: 480px) { padding: 32px 20px 24px; }
+
+    &__close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--color-gray-dark);
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--color-gray-dark);
+      transition: color 0.2s, border-color 0.2s;
+      svg { width: 14px; height: 14px; }
+      &:hover { color: var(--color-white); border-color: var(--color-white); }
+    }
+
+    &__overline {
+      font-family: 'Courier New', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--color-primary);
+      margin-bottom: 8px;
+    }
+
+    &__title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--color-white);
+      margin: 0 0 10px;
+    }
+
+    &__desc {
+      font-size: 0.9rem;
+      color: var(--color-gray-dark);
+      line-height: 1.6;
+      margin: 0 0 28px;
+    }
+
+    &__form { display: flex; flex-direction: column; gap: 16px; }
+
+    &__row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      @media (max-width: 480px) { grid-template-columns: 1fr; }
+    }
+
+    &__field { display: flex; flex-direction: column; gap: 6px; }
+
+    &__label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--color-gray);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    &__input {
+      width: 100%;
+      background: var(--color-black);
+      border: 1px solid var(--color-gray-dark);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--color-white);
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+
+      &::placeholder { color: var(--color-gray-dark); }
+      &:focus { outline: none; border-color: var(--color-primary); }
+      &--textarea { resize: none; }
+      &--select { appearance: none; cursor: pointer; }
+      option { background: var(--color-black); color: var(--color-white); }
+    }
+
+    &__select-wrapper { position: relative; }
+
+    &__select-arrow {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1rem;
+      height: 1rem;
+      color: var(--color-gray-dark);
+      pointer-events: none;
+    }
+
+    &__error { color: #f87171; font-size: 0.75rem; margin: 0; }
+
+    &__privacy {
+      font-size: 0.75rem;
+      color: var(--color-gray-dark);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    &__privacy-link {
+      color: var(--color-primary);
+      text-decoration: none;
+      &:hover { text-decoration: underline; }
+    }
+
+    &__submit {
+      margin-top: 4px;
+      width: 100%;
+      padding: 14px 24px;
+      border-radius: 10px;
+      border: none;
+      background: var(--color-primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+      &:hover:not(:disabled) { filter: brightness(1.15); }
+      &:disabled { opacity: 0.6; cursor: not-allowed; }
+    }
+
+    &__success {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 16px 0;
+    }
+
+    &__success-icon { width: 56px; height: 56px; color: var(--color-primary); }
+  }
+
+  .dev-modal-enter-active,
+  .dev-modal-leave-active {
+    transition: opacity 0.25s ease;
+    .dev-modal { transition: transform 0.25s ease, opacity 0.25s ease; }
+  }
+  .dev-modal-enter-from,
+  .dev-modal-leave-to {
+    opacity: 0;
+    .dev-modal { transform: translateY(16px); opacity: 0; }
   }
 </style>

@@ -57,7 +57,7 @@ export const developmentServices: DevelopmentService[] = [
   {
     slug: 'tpv-hosteleria',
     title: 'TPV para hostelería',
-    image: images.tpvComandas,
+    image: images.tpvMockup,
     shortDesc: 'Punto de venta para bares y restaurantes. Gestión de mesas, cobro por separado y domicilio. Sin internet.',
     features: [
       'Funciona offline (sin depender de internet)',
@@ -71,13 +71,13 @@ export const developmentServices: DevelopmentService[] = [
   },
   {
     slug: 'icb-sat',
-    title: 'ICB SAT',
-    image: images.icbsatIT,
-    shortDesc: 'Software de gestión para servicios técnicos y talleres de reparación. Informática y electricistas.',
+    title: 'iCoreGest',
+    image: images.icoregestMockup,
+    shortDesc: 'Software de gestión para autónomos y pequeñas empresas: talleres mecánicos, informática, electricistas, fontaneros y más.',
     features: [
-      'Gestión de reparaciones y clientes',
-      'Firma digital del cliente',
-      'Informes y estadísticas',
+      'Órdenes de trabajo con estados y seguimiento',
+      'Facturación, presupuestos y clientes',
+      'Adaptable a cualquier tipo de taller o servicio',
     ],
     chips: ['Laravel', 'Vue.js', 'MySQL'],
     pageRoute: '/icb-sat',
@@ -86,7 +86,7 @@ export const developmentServices: DevelopmentService[] = [
   {
     slug: 'woogest',
     title: 'WooGest',
-    image: images.imageShopReal,
+    image: images.woogestMockup,
     shortDesc: 'Panel de gestión de productos WooCommerce: edición masiva, filtros avanzados, varias tiendas en un panel.',
     features: [
       'Edición masiva de productos',
@@ -113,7 +113,7 @@ export const developmentServices: DevelopmentService[] = [
   {
     slug: 'seo',
     title: 'SEO y posicionamiento local',
-    image: images.imageItMaintanceReal,
+    image: images.seoMockup,
     shortDesc: 'SEO técnico, Google Business Profile, velocidad web y datos estructurados para posicionarte en la Costa Brava.',
     features: [
       'Auditoría técnica y de contenido',
@@ -140,4 +140,4 @@ export const developmentServices: DevelopmentService[] = [
   },
 ]
 
-export const ownProducts = ['icb-sat', 'tpv-hosteleria', 'woogest', 'chat-en-vivo']
+export const ownProducts = ['icb-sat', 'tpv-hosteleria', 'woogest']

@@ -141,23 +141,23 @@
   ]
 
   const comparisonRows = [
-    { label: 'Pago inicial', values: ['125 € + IVA', '749 € + IVA', '0 €'] as const },
-    { label: 'Cuota mensual', values: ['36,99 €/mes + IVA', '36,99 €/mes + IVA', '74,99 €/mes + IVA'] as const },
-    { label: 'Pago anual', values: ['369 €/año (2 meses gratis)', '369 €/año (2 meses gratis)', '825 €/año (1 mes gratis)'] as const },
-    { label: 'Software completo (todas las funciones)', values: [true, true, true] as const },
-    { label: 'Mesas, salas y comandas', values: [true, true, true] as const },
-    { label: 'Domicilio, para llevar y repartidores', values: [true, true, true] as const },
-    { label: 'Cobro por separado', values: [true, true, true] as const },
-    { label: 'Impresión térmica en barra y cocina', values: [true, true, true] as const },
-    { label: 'Actualizaciones y soporte', values: [true, true, true] as const },
-    { label: 'Hardware incluido', values: [false, true, true] as const },
-    { label: 'Propiedad del equipo', values: ['del cliente', 'del cliente', 'de iCOREBYTE'] as const },
-    { label: 'Sustitución por avería', values: [false, 'garantía 2 años', 'incluida en 24–48 h'] as const },
-    { label: 'Impresoras', values: ['Hasta 2 (barra + cocina)', '1 incluida, 2ª +125 € + IVA', '2 incluidas'] as const },
-    { label: 'Permanencia', values: ['Sin permanencia', 'Sin permanencia', '12 meses'] as const },
+    { label: 'Pago inicial', values: ['125 € + IVA', '749 € + IVA'] as const },
+    { label: 'Cuota mensual', values: ['36,99 €/mes + IVA', '36,99 €/mes + IVA'] as const },
+    { label: 'Pago anual', values: ['369 €/año (2 meses gratis)', '369 €/año (2 meses gratis)'] as const },
+    { label: 'Software completo (todas las funciones)', values: [true, true] as const },
+    { label: 'Mesas, salas y comandas', values: [true, true] as const },
+    { label: 'Domicilio, para llevar y repartidores', values: [true, true] as const },
+    { label: 'Cobro por separado', values: [true, true] as const },
+    { label: 'Impresión térmica en barra y cocina', values: [true, true] as const },
+    { label: 'Actualizaciones y soporte', values: [true, true] as const },
+    { label: 'Hardware incluido', values: [false, true] as const },
+    { label: 'Propiedad del equipo', values: ['del cliente', 'del cliente'] as const },
+    { label: 'Sustitución por avería', values: [false, 'garantía 2 años'] as const },
+    { label: 'Impresoras', values: ['Hasta 2 (barra + cocina)', '1 incluida, 2ª +125 € + IVA'] as const },
+    { label: 'Permanencia', values: ['Sin permanencia', 'Sin permanencia'] as const },
   ]
 
-  const comparisonPlanNames = ['Solo software', 'Pack en propiedad', 'Pack en alquiler']
+  const comparisonPlanNames = ['Solo software', 'Pack en propiedad']
 
   const faqItems = [
     {
@@ -182,11 +182,11 @@
     },
     {
       q: '¿Qué pasa si quiero cancelar?',
-      a: 'Los planes Solo software y Pack en propiedad no tienen permanencia: puedes cancelar cuando quieras. El Pack en alquiler tiene una permanencia de 12 meses; durante ese período se abonan las cuotas pendientes o se compra el equipo por su valor pendiente. Al terminar el contrato, retiramos el equipo sin coste adicional.',
+      a: 'Ninguno de los planes tiene permanencia: puedes cancelar cuando quieras sin penalización.',
     },
     {
       q: '¿Puedo pagar anualmente?',
-      a: 'Sí. En los planes Solo software y Pack en propiedad, pagas 10 meses y tienes 12 (2 meses gratis). El Pack en alquiler incluye 1 mes gratis cada año, con una permanencia de 12 meses.',
+      a: 'Sí. Pagando anualmente tienes 10 meses y el año completo (2 meses gratis).',
     },
     {
       q: '¿Puedo emitir facturas con datos fiscales?',
@@ -730,7 +730,7 @@
 
           <p class="tpv-plans__support">La cuota mensual incluye actualizaciones, copias de seguridad automáticas y soporte.</p>
           <p v-show="billingPeriod === 'annual'" class="tpv-plans__annual-note">
-            Pago anual: sin intereses, sin comisiones. Para los planes Solo software y Pack en propiedad, pagas 10 meses y tienes 12 (2&nbsp;meses gratis). Para el Pack en alquiler, 1&nbsp;mes gratis cada año, con permanencia de 12&nbsp;meses.
+            Pago anual: sin intereses, sin comisiones. Pagas 10 meses y tienes 12 (2&nbsp;meses gratis).
           </p>
           <p class="tpv-plans__note">Precios sin IVA (21&nbsp;% no incluido). ¿Tienes un local con necesidades especiales? <a :href="heroWaUrl" target="_blank" rel="noopener noreferrer">Hablamos.</a></p>
         </template>
@@ -763,7 +763,7 @@
               <li>Instalación y configuración inicial incluidas</li>
             </ul>
             <p class="tpv-hardware__note">
-              Disponible en <strong>Pack en propiedad</strong> (749 € + IVA equipo, 36,99 €/mes + IVA) y <strong>Pack en alquiler</strong> (74,99 €/mes + IVA, 12 meses).
+              Disponible en el plan <strong>Pack en propiedad</strong> (749 € + IVA equipo, 36,99 €/mes + IVA).
             </p>
           </div>
         </div>
@@ -1458,13 +1458,15 @@
       margin-top: 1.5rem;
 
       @include from-sm {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 480px));
         gap: 1.5rem;
         margin-top: 3rem;
+        justify-content: center;
       }
 
       @include from-md {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 480px));
+        justify-content: center;
         align-items: start;
 
         @supports (grid-template-rows: subgrid) {

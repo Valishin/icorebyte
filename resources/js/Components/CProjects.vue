@@ -4,7 +4,9 @@
   import CProjectCard from './CProjectCard.vue'
   import CTitle from './CTitle.vue'
 
-  defineProps<{ id?: string }>()
+  withDefaults(defineProps<{ id?: string; title?: string }>(), {
+    title: 'Proyectos Realizados',
+  })
 
   const { el: gridRef, isVisible: gridVisible } = useInView(0.05)
 
@@ -61,7 +63,7 @@
   <section class="c-projects" :id="id">
     <div class="o-container">
       <CTitle
-        title="Proyectos Realizados"
+        :title="title"
         description="Una selección de proyectos web desarrollados para nuestros clientes. Cada proyecto es una solución a medida, diseñada para impulsar su presencia digital."
         color="primary"
       />
