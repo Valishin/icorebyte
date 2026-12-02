@@ -106,8 +106,13 @@
     }
 
     &__box {
+      // Fija colores claros independientemente del tema global
+      --color-text:      #111827;
+      --color-text-muted: #4b5563;
+
       position: relative;
-      background: var(--color-surface, #fff);
+      background: #fff;
+      color: var(--color-text);
       border-radius: 20px;
       box-shadow:
         0 2px 4px rgba(0,0,0,0.04),

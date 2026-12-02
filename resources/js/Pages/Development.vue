@@ -800,13 +800,6 @@
   }
 
   .dev-modal {
-    // Fija siempre los valores del modo claro para que el modal no cambie de tema
-    --color-primary-dark: #f1f5f9;
-    --color-white:        #0f172a;
-    --color-gray:         #1e293b;
-    --color-gray-dark:    #475569;
-    --color-black:        #ffffff;
-
     position: relative;
     width: 100%;
     max-width: 540px;
