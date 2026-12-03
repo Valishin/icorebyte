@@ -17,6 +17,7 @@ class SiteBanner extends Model
         'active_from',
         'active_until',
         'is_enabled',
+        'scheduled_at',
         'delay_seconds',
         'show_frequency',
         'show_pages',
@@ -25,6 +26,7 @@ class SiteBanner extends Model
     protected $casts = [
         'active_from'  => 'datetime',
         'active_until' => 'datetime',
+        'scheduled_at' => 'datetime',
         'is_enabled'   => 'boolean',
     ];
 
@@ -67,7 +69,13 @@ class SiteBanner extends Model
     {
         $now = now();
         return static::where('type', $type)
-            ->where('is_enabled', true)
+            ->where(fn ($q) => $q
+                ->where('is_enabled', true)
+                ->orWhere(fn ($q2) => $q2
+                    ->whereNotNull('scheduled_at')
+                    ->where('scheduled_at', '<=', $now)
+                )
+            )
             ->where(fn ($q) => $q->whereNull('active_from')->orWhere('active_from', '<=', $now))
             ->where(fn ($q) => $q->whereNull('active_until')->orWhere('active_until', '>=', $now))
             ->orderByDesc('active_from');

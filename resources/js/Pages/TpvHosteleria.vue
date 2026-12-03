@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { ref, onMounted, onBeforeUnmount } from 'vue'
-  import { Head } from '@inertiajs/vue3'
+  import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+  import { Head, useForm } from '@inertiajs/vue3'
   import PublicLayout from '@/Layouts/PublicLayout.vue'
   import CTitle from '@/Components/CTitle.vue'
   import { useInView } from '@/composables/useInView'
@@ -85,6 +85,57 @@
   const heroWaUrl = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola, me interesa el TPV Hostelería de iCOREBYTE. ¿Me podéis dar más información?')}`
   const demoWaUrl = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola, me interesa una demo del TPV Hostelería de iCOREBYTE. ¿Cuándo podemos quedar?')}`
   const ctaEmail = `mailto:${EMAIL}?subject=${encodeURIComponent('TPV Hostelería – Pedir información')}&body=${encodeURIComponent('Hola,\n\nMe interesa conocer más sobre el TPV Hostelería. ¿Me podéis dar más información?\n\nGracias.')}`
+
+  // ── Modal de contacto ─────────────────────────────────────
+  const tpvPlanOptions = ['Solo software', 'Pack en propiedad']
+
+  const contactOpen  = ref(false)
+  const contactSent  = ref(false)
+  const contactPlan  = ref('Solo software')
+
+  const contactForm = useForm({
+    name:    '',
+    email:   '',
+    phone:   '',
+    service: 'TPV Hostelería – Solo software',
+    message: '',
+  })
+
+  const modalWaUrl = computed(() => {
+    const plan = props.plans?.find(p => p.name === contactPlan.value)
+    if (plan) return waUrl(plan)
+    const msg = `Hola, me interesa el TPV Hostelería – ${contactPlan.value}. ¿Me podéis dar más información?`
+    return `${WHATSAPP_URL}?text=${encodeURIComponent(msg)}`
+  })
+
+  function openModal(plan?: string) {
+    if (plan) contactPlan.value = plan
+    contactForm.service = `TPV Hostelería – ${contactPlan.value}`
+    contactOpen.value  = true
+    document.body.style.overflow = 'hidden'
+  }
+
+  function closeModal() {
+    contactOpen.value = false
+    document.body.style.overflow = ''
+    contactSent.value = false
+  }
+
+  function selectPlan(plan: string) {
+    contactPlan.value  = plan
+    contactForm.service = `TPV Hostelería – ${plan}`
+  }
+
+  function sendContact() {
+    contactForm.service = `TPV Hostelería – ${contactPlan.value}`
+    contactForm.post(route('contact.send'), {
+      preserveScroll: true,
+      onSuccess: () => {
+        contactSent.value = true
+        contactForm.reset()
+      },
+    })
+  }
 
   const mainFeatures = [
     {
@@ -413,9 +464,9 @@
             Gestiona mesas, comandas, domicilio y caja desde cualquier dispositivo, sin depender de internet.
           </p>
           <div class="tpv-hero__actions">
-            <a :href="heroWaUrl" class="tpv-hero__btn tpv-hero__btn--primary" target="_blank" rel="noopener noreferrer">
+            <button class="tpv-hero__btn tpv-hero__btn--primary" @click="openModal()">
               Pedir información
-            </a>
+            </button>
             <a href="#precios" class="tpv-hero__btn tpv-hero__btn--ghost">
               Ver precios
             </a>
@@ -595,25 +646,9 @@
           <p class="tpv-plans__empty-title">Consúltanos precios</p>
           <p class="tpv-plans__empty-desc">Cuéntanos las necesidades de tu local y te preparamos una propuesta.</p>
           <div class="tpv-plans__empty-actions">
-            <a :href="heroWaUrl" class="tpv-cta__btn tpv-cta__btn--wa" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
-              </svg>
-              WhatsApp
-            </a>
-            <a :href="ctaEmail" class="tpv-cta__btn tpv-cta__btn--email">
-              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="1.5"/>
-                <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
-              Enviar correo
-            </a>
-            <a :href="`tel:+${PHONE_RAW}`" class="tpv-cta__btn tpv-cta__btn--phone">
-              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.42 2 2 0 0 1 3.59 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.09 6.09l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              {{ PHONE }}
-            </a>
+            <button class="tpv-cta__btn tpv-cta__btn--primary" @click="openModal()">
+              Pedir información
+            </button>
           </div>
         </div>
 
@@ -714,17 +749,12 @@
               </ul>
 
               <!-- 6) Botón -->
-              <a
-                :href="waUrl(plan)"
+              <button
                 class="tpv-plans__cta"
-                target="_blank"
-                rel="noopener noreferrer"
+                @click="openModal(plan.name)"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
-                </svg>
                 {{ plan.cta_label }}
-              </a>
+              </button>
             </article>
           </div>
 
@@ -732,7 +762,7 @@
           <p v-show="billingPeriod === 'annual'" class="tpv-plans__annual-note">
             Pago anual: sin intereses, sin comisiones. Pagas 10 meses y tienes 12 (2&nbsp;meses gratis).
           </p>
-          <p class="tpv-plans__note">Precios sin IVA (21&nbsp;% no incluido). ¿Tienes un local con necesidades especiales? <a :href="heroWaUrl" target="_blank" rel="noopener noreferrer">Hablamos.</a></p>
+          <p class="tpv-plans__note">Precios sin IVA (21&nbsp;% no incluido). ¿Tienes un local con necesidades especiales? <button class="tpv-plans__note-btn" @click="openModal()">Hablamos.</button></p>
         </template>
       </div>
     </section>
@@ -864,6 +894,131 @@
     </section>
 
     </div><!-- /tpv-page -->
+
+    <!-- ══════════════════════════════════════════
+         MODAL DE CONTACTO
+    ══════════════════════════════════════════ -->
+    <Teleport to="body">
+      <Transition name="tpv-modal">
+        <div v-if="contactOpen" class="tpv-contact-modal" role="dialog" aria-modal="true" aria-labelledby="tpv-modal-title" @click.self="closeModal">
+          <div class="tpv-contact-modal__box">
+
+            <button class="tpv-contact-modal__close" aria-label="Cerrar" @click="closeModal">
+              <svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+
+            <!-- Éxito -->
+            <div v-if="contactSent" class="tpv-contact-modal__success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/>
+              </svg>
+              <p class="tpv-contact-modal__success-title">¡Mensaje enviado!</p>
+              <p class="tpv-contact-modal__success-desc">Te respondemos en breve.</p>
+              <button class="tpv-contact-modal__submit" @click="closeModal">Cerrar</button>
+            </div>
+
+            <!-- Formulario -->
+            <template v-else>
+              <span class="tpv-contact-modal__overline">// TPV Hostelería</span>
+              <h2 id="tpv-modal-title" class="tpv-contact-modal__title">¿Hablamos?</h2>
+              <p class="tpv-contact-modal__desc">Cuéntanos qué necesitas para tu local y te preparamos una propuesta personalizada.</p>
+
+              <!-- Tabs de plan -->
+              <div class="tpv-contact-modal__tabs" role="group" aria-label="Plan">
+                <button
+                  v-for="plan in tpvPlanOptions"
+                  :key="plan"
+                  class="tpv-contact-modal__tab"
+                  :class="{ 'is-active': contactPlan === plan }"
+                  @click="selectPlan(plan)"
+                >{{ plan }}</button>
+              </div>
+
+              <form class="tpv-contact-modal__form" @submit.prevent="sendContact">
+                <div class="tpv-contact-modal__row">
+                  <div class="tpv-contact-modal__field">
+                    <label class="tpv-contact-modal__label" for="tpv-name">Nombre</label>
+                    <input
+                      id="tpv-name"
+                      v-model="contactForm.name"
+                      type="text"
+                      class="tpv-contact-modal__input"
+                      :class="{ 'is-error': contactForm.errors.name }"
+                      placeholder="Tu nombre"
+                      required
+                    />
+                    <span v-if="contactForm.errors.name" class="tpv-contact-modal__error">{{ contactForm.errors.name }}</span>
+                  </div>
+                  <div class="tpv-contact-modal__field">
+                    <label class="tpv-contact-modal__label" for="tpv-email">Email</label>
+                    <input
+                      id="tpv-email"
+                      v-model="contactForm.email"
+                      type="email"
+                      class="tpv-contact-modal__input"
+                      :class="{ 'is-error': contactForm.errors.email }"
+                      placeholder="tu@email.com"
+                      required
+                    />
+                    <span v-if="contactForm.errors.email" class="tpv-contact-modal__error">{{ contactForm.errors.email }}</span>
+                  </div>
+                </div>
+
+                <div class="tpv-contact-modal__field">
+                  <label class="tpv-contact-modal__label" for="tpv-phone">Teléfono <span class="tpv-contact-modal__label--opt">(opcional)</span></label>
+                  <input
+                    id="tpv-phone"
+                    v-model="contactForm.phone"
+                    type="tel"
+                    class="tpv-contact-modal__input"
+                    placeholder="+34 XXX XXX XXX"
+                  />
+                </div>
+
+                <div class="tpv-contact-modal__field">
+                  <label class="tpv-contact-modal__label" for="tpv-message">Mensaje</label>
+                  <textarea
+                    id="tpv-message"
+                    v-model="contactForm.message"
+                    class="tpv-contact-modal__textarea"
+                    :class="{ 'is-error': contactForm.errors.message }"
+                    rows="4"
+                    placeholder="Cuéntanos sobre tu local: tipo de negocio, número de terminales, necesidades..."
+                    required
+                  ></textarea>
+                  <span v-if="contactForm.errors.message" class="tpv-contact-modal__error">{{ contactForm.errors.message }}</span>
+                </div>
+
+                <!-- WhatsApp directo -->
+                <a
+                  :href="modalWaUrl"
+                  class="tpv-contact-modal__wa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+                  </svg>
+                  Hablar por WhatsApp
+                </a>
+
+                <p class="tpv-contact-modal__privacy">
+                  Al enviar aceptas el tratamiento de tus datos para gestionar tu consulta.
+                  <a href="/politica-privacidad" target="_blank" rel="noopener noreferrer">Política de Privacidad.</a>
+                </p>
+
+                <button type="submit" class="tpv-contact-modal__submit" :disabled="contactForm.processing">
+                  {{ contactForm.processing ? 'Enviando…' : 'Enviar mensaje' }}
+                </button>
+              </form>
+            </template>
+
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </PublicLayout>
 </template>
 
@@ -2109,4 +2264,363 @@
     }
   }
 
+  // ── Botón-enlace inline (nota de precios) ─────────────────
+  .tpv-plans__note-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: inherit;
+    color: var(--color-primary);
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover { opacity: 0.8; }
+  }
+
+  // ── Botón primary para empty state ────────────────────────
+  .tpv-cta__btn--primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 2rem;
+    border-radius: 999px;
+    border: none;
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.18s ease;
+
+    &:hover {
+      background: var(--color-secondary);
+      transform: translateY(-1px);
+    }
+  }
+
+</style>
+
+<style lang="scss">
+  // ═══════════════════════════════════════════════
+  // MODAL DE CONTACTO TPV (no scoped — usa Teleport)
+  // ═══════════════════════════════════════════════
+  .tpv-contact-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+
+    @media (max-width: 600px) {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    &__box {
+      --color-text:       #111827;
+      --color-text-muted: #4b5563;
+      --color-border:     #e5e7eb;
+
+      position: relative;
+      background: #fff;
+      color: var(--color-text);
+      border-radius: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.12), 0 32px 64px rgba(0,0,0,.18);
+      max-width: 560px;
+      max-height: calc(100dvh - 2rem);
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 2rem 2rem 2rem;
+
+      @media (max-width: 600px) {
+        max-height: 94dvh;
+        border-radius: 20px 20px 0 0;
+        padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    &__close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.08);
+      color: #374151;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s;
+
+      &:hover { background: rgba(0,0,0,.14); }
+    }
+
+    &__overline {
+      display: block;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #006bdf;
+      margin-bottom: 0.5rem;
+    }
+
+    &__title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--color-text);
+      margin: 0 0 0.5rem;
+      letter-spacing: -0.02em;
+
+      @media (max-width: 600px) { font-size: 1.4rem; }
+    }
+
+    &__desc {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      margin: 0 0 1.25rem;
+      line-height: 1.55;
+    }
+
+    &__tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    &__tab {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      color: #374151;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      text-align: center;
+
+      &.is-active {
+        background: #006bdf;
+        border-color: #006bdf;
+        color: #fff;
+      }
+
+      &:not(.is-active):hover {
+        border-color: #006bdf;
+        color: #006bdf;
+      }
+    }
+
+    &__form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    &__row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+
+      @media (max-width: 480px) { grid-template-columns: 1fr; }
+    }
+
+    &__field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    &__label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #374151;
+    }
+
+    &__label--opt {
+      text-transform: none;
+      font-weight: 400;
+      font-size: 0.75rem;
+      letter-spacing: 0;
+      color: #9ca3af;
+    }
+
+    &__input,
+    &__textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--color-text);
+      background: #f9fafb;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      box-sizing: border-box;
+
+      &::placeholder { color: #9ca3af; }
+
+      &:focus {
+        outline: none;
+        border-color: #006bdf;
+        box-shadow: 0 0 0 3px rgba(0, 107, 223, 0.12);
+        background: #fff;
+      }
+
+      &.is-error { border-color: #ef4444; }
+    }
+
+    &__textarea { resize: vertical; min-height: 90px; }
+
+    &__error {
+      font-size: 0.75rem;
+      color: #ef4444;
+    }
+
+    &__wa {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.7rem 1.25rem;
+      border-radius: 10px;
+      background: #25d366;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.18s;
+
+      svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+      &:hover {
+        background: #1ebe5d;
+        transform: translateY(-1px);
+      }
+    }
+
+    &__privacy {
+      font-size: 0.78rem;
+      color: #6b7280;
+      line-height: 1.5;
+      margin: 0;
+
+      a {
+        color: #006bdf;
+        text-decoration: underline;
+      }
+    }
+
+    &__submit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 0.95rem 1.5rem;
+      border-radius: 10px;
+      border: none;
+      background: #006bdf;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, transform 0.18s;
+
+      &:hover:not(:disabled) {
+        background: #9333ea;
+        transform: translateY(-1px);
+      }
+
+      &:disabled { opacity: 0.6; cursor: not-allowed; }
+    }
+
+    &__success {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 2rem 1rem;
+      gap: 0.75rem;
+
+      svg {
+        width: 56px;
+        height: 56px;
+        color: #22c55e;
+      }
+    }
+
+    &__success-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--color-text);
+      margin: 0;
+    }
+
+    &__success-desc {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      margin: 0 0 0.5rem;
+    }
+  }
+
+  // ── Animaciones ───────────────────────────────────────────
+  @media (min-width: 601px) {
+    .tpv-modal-enter-active {
+      transition: opacity 0.3s ease;
+      .tpv-contact-modal__box {
+        transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.3s ease;
+      }
+    }
+    .tpv-modal-leave-active {
+      transition: opacity 0.2s ease;
+      .tpv-contact-modal__box {
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+    }
+    .tpv-modal-enter-from {
+      opacity: 0;
+      .tpv-contact-modal__box { transform: scale(0.88) translateY(16px); opacity: 0; }
+    }
+    .tpv-modal-leave-to {
+      opacity: 0;
+      .tpv-contact-modal__box { transform: scale(0.94) translateY(8px); opacity: 0; }
+    }
+  }
+
+  @media (max-width: 600px) {
+    .tpv-modal-enter-active {
+      transition: opacity 0.25s ease;
+      .tpv-contact-modal__box { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    }
+    .tpv-modal-leave-active {
+      transition: opacity 0.2s ease;
+      .tpv-contact-modal__box { transition: transform 0.22s ease; }
+    }
+    .tpv-modal-enter-from {
+      opacity: 0;
+      .tpv-contact-modal__box { transform: translateY(100%); }
+    }
+    .tpv-modal-leave-to {
+      opacity: 0;
+      .tpv-contact-modal__box { transform: translateY(100%); }
+    }
+  }
 </style>

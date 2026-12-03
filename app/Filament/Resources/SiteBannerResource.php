@@ -56,8 +56,14 @@ class SiteBannerResource extends Resource
 
             Toggle::make('is_enabled')
                 ->label('Activo')
-                ->helperText('Desactívalo para ocultar el banner sin borrarlo.')
+                ->helperText('Desactívalo para ocultar el banner sin borrarlo. Si configuras una activación automática, se ignorará este ajuste cuando llegue la fecha.')
                 ->default(true)
+                ->columnSpanFull(),
+
+            DateTimePicker::make('scheduled_at')
+                ->label('Activación automática')
+                ->nullable()
+                ->helperText('Opcional: el banner se activará automáticamente en esta fecha y hora, aunque esté desactivado manualmente.')
                 ->columnSpanFull(),
 
             TextInput::make('title')
@@ -196,15 +202,21 @@ class SiteBannerResource extends Resource
                     ->label('Estado')
                     ->badge()
                     ->state(function (SiteBanner $record): string {
+                        $now = now();
+                        if ($record->active_until && $record->active_until < $now) {
+                            return 'Expirado';
+                        }
+                        if ($record->scheduled_at && $record->scheduled_at > $now) {
+                            return 'Programado';
+                        }
+                        if ($record->scheduled_at && $record->scheduled_at <= $now) {
+                            return 'Activo';
+                        }
                         if (! $record->is_enabled) {
                             return 'Desactivado';
                         }
-                        $now = now();
                         if ($record->active_from && $record->active_from > $now) {
                             return 'Programado';
-                        }
-                        if ($record->active_until && $record->active_until < $now) {
-                            return 'Expirado';
                         }
                         return 'Activo';
                     })
