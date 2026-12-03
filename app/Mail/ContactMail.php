@@ -15,7 +15,7 @@ class ContactMail extends Mailable
     public function __construct(
         public string $name,
         public string $email,
-        public string $phone,
+        public ?string $phone,
         public string $service,
         public string $userMessage
     ) {}
