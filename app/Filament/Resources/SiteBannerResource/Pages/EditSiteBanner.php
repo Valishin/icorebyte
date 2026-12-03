@@ -20,8 +20,6 @@ class EditSiteBanner extends EditRecord
     {
         // Si se marcó "eliminar imagen" y no se subió una nueva, ponemos null
         if (empty($data['image'])) {
-            $deleteFlag = $this->getMountedFormComponentActions();
-            // Accedemos al estado del toggle _delete_image directamente del form
             $formState = $this->form->getRawState();
             if (!empty($formState['_delete_image'])) {
                 if ($this->record->image) {
