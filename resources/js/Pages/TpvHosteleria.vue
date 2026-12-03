@@ -130,9 +130,13 @@
     contactForm.service = `TPV Hostelería – ${contactPlan.value}`
     contactForm.post(route('contact.send'), {
       preserveScroll: true,
+      preserveState:  true,
       onSuccess: () => {
         contactSent.value = true
         contactForm.reset()
+      },
+      onError: () => {
+        // los errores ya se muestran en los campos vía contactForm.errors
       },
     })
   }
